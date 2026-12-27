@@ -43,7 +43,7 @@ class ApiKeyIdsControllerTest extends WebTestCase
         $client->request(method: 'GET', uri: $this->baseUrl);
         $response = $client->getResponse();
         $content = $response->getContent();
-        self::assertNotFalse($content);
+        self::assertNotEmpty($content);
         self::assertSame(Response::HTTP_OK, $response->getStatusCode(), "Response:\n" . $response);
         $responseData = JSON::decode($content, true);
         self::assertIsArray($responseData);

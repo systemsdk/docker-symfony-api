@@ -8,9 +8,9 @@ use App\General\Domain\Utils\JSON;
 use App\Role\Application\Resource\RoleResource;
 use App\Role\Domain\Entity\Role as RoleEntity;
 use App\Role\Domain\Enum\Role;
+use App\Tests\Application\Role\Transport\Controller\Api\V1\Traits\UserListDataProvider;
 use App\Tests\TestCase\WebTestCase;
 use Exception;
-use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,6 +21,8 @@ use Throwable;
  */
 class FindOneRoleControllerTest extends WebTestCase
 {
+    use UserListDataProvider;
+
     protected static string $baseUrl = self::API_URL_PREFIX . '/v1/role';
     private readonly RoleResource $roleResource;
 
@@ -70,19 +72,6 @@ class FindOneRoleControllerTest extends WebTestCase
             self::assertIsArray($responseData);
             $this->checkResponse($responseData);
         }
-    }
-
-    /**
-     * @return Generator<array{0: string, 1: string, 2: int}>
-     */
-    public static function dataProviderTestThatActionWorksAsExpected(): Generator
-    {
-        yield ['john', 'password', Response::HTTP_FORBIDDEN];
-        yield ['john-logged', 'password-logged', Response::HTTP_FORBIDDEN];
-        yield ['john-api', 'password-api', Response::HTTP_FORBIDDEN];
-        yield ['john-user', 'password-user', Response::HTTP_FORBIDDEN];
-        yield ['john-admin', 'password-admin', Response::HTTP_OK];
-        yield ['john-root', 'password-root', Response::HTTP_OK];
     }
 
     /**

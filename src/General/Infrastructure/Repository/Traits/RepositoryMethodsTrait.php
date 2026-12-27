@@ -7,14 +7,13 @@ namespace App\General\Infrastructure\Repository\Traits;
 use App\General\Domain\Entity\Interfaces\EntityInterface;
 use App\General\Domain\Rest\UuidHelper;
 use App\General\Infrastructure\Rest\RepositoryHelper;
-use ArrayIterator;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\QueryBuilder;
-use Doctrine\ORM\Tools\Pagination\Paginator;
+use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
+use Doctrine\ORM\Tools\Pagination\Window;
 use InvalidArgumentException;
 
 use function array_column;
-use function assert;
 
 /**
  * @package App\General
@@ -101,6 +100,10 @@ trait RepositoryMethodsTrait
         ?array $search = null,
         ?string $entityManagerName = null
     ): array {
+        if ($limit !== null && $limit < 1) {
+            return [];
+        }
+
         // Get query builder
         $queryBuilder = $this->getQueryBuilder($criteria, $search, $orderBy, $limit, $offset, $entityManagerName);
         // Process custom QueryBuilder actions
@@ -112,11 +115,14 @@ trait RepositoryMethodsTrait
          */
         RepositoryHelper::resetParameterCount();
 
-        $iterator = new Paginator($queryBuilder, true)->getIterator();
+        if ($limit === null) {
+            return $queryBuilder->getQuery()->getResult();
+        }
 
-        assert($iterator instanceof ArrayIterator);
-
-        return $iterator->getArrayCopy();
+        /** @var int<1, max> $limit */
+        /** @var int<0, max>|null $offset */
+        return new OffsetPaginator(fetchJoinCollection: true)
+            ->paginate($queryBuilder, new Window($offset ?? 0, $limit))->getItems();
     }
 
     /**

@@ -10,8 +10,6 @@ use App\General\Domain\Enum\Traits\GetValues;
 use Override;
 
 /**
- * Language
- *
  * @package App\General
  */
 enum Language: string implements DatabaseEnumInterface, EnumWithDefaultInterface

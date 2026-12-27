@@ -116,7 +116,7 @@ class UserControllerTest extends WebTestCase
         $responseData = JSON::decode($content, true);
         self::assertIsArray($responseData);
         self::assertArrayHasKey('count', $responseData);
-        self::assertGreaterThan(0, $responseData['count']);
+        self::assertGreaterThan(0, (int)$responseData['count']);
     }
 
     /**

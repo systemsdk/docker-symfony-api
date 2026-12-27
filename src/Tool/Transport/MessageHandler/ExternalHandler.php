@@ -9,6 +9,8 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Throwable;
 
+use function sprintf;
+
 /**
  * TODO: This is external message handler example, you can delete it.
  *
@@ -36,6 +38,6 @@ class ExternalHandler
     private function handleMessage(ExternalMessage $message): void
     {
         // some actions here
-        $this->logger->info('Test external message processed');
+        $this->logger->info(sprintf('Test external message processed with id: %s', $message->getExternalId()));
     }
 }

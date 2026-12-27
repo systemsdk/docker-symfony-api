@@ -33,7 +33,11 @@ class AttachUserControllerTest extends WebTestCase
         parent::setUp();
 
         $this->userGroupResource = static::getContainer()->get(UserGroupResource::class);
-        $userResource = static::getContainer()->get(UserResource::class);
+        $userForAttach = static::getContainer()->get(UserResource::class)->findOneBy([
+            'username' => 'john-user',
+        ]);
+        self::assertInstanceOf(User::class, $userForAttach);
+        $this->userForAttach = $userForAttach;
         /** @var UserGroup|null $userGroup */
         $userGroup = $this->userGroupResource->findOneBy([
             'role' => Role::LOGGED->value,
@@ -45,11 +49,6 @@ class AttachUserControllerTest extends WebTestCase
         $user = $this->userGroup->getUsers()->first();
         self::assertInstanceOf(User::class, $user);
         self::assertEquals('john-logged', $user->getUsername());
-        $userForAttach = $userResource->findOneBy([
-            'username' => 'john-user',
-        ]);
-        self::assertInstanceOf(User::class, $userForAttach);
-        $this->userForAttach = $userForAttach;
     }
 
     /**
@@ -64,7 +63,7 @@ class AttachUserControllerTest extends WebTestCase
             . $this->userForAttach->getId());
         $response = $client->getResponse();
         $content = $response->getContent();
-        self::assertNotFalse($content);
+        self::assertNotEmpty($content);
         self::assertSame(Response::HTTP_CREATED, $response->getStatusCode(), "Response:\n" . $response);
         $responseData = JSON::decode($content, true);
         self::assertIsArray($responseData);

@@ -6,11 +6,10 @@ namespace App\General\Domain\Doctrine\DBAL\Types;
 
 use DateTime;
 use DateTimeZone;
-use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
-use Doctrine\DBAL\Types\ConversionException;
-use Doctrine\DBAL\Types\DateTimeType;
-use Doctrine\DBAL\Types\Exception\ValueNotConvertible;
+use Doctrine\DBAL\Types\Exception\InvalidFormat;
+use Doctrine\DBAL\Types\Exception\InvalidType;
+use Doctrine\DBAL\Types\Type;
 use Override;
 
 /**
@@ -18,28 +17,40 @@ use Override;
  *
  * @package App\General
  */
-class UTCDateTimeType extends DateTimeType
+class UTCDateTimeType extends Type
 {
     private static ?DateTimeZone $utc = null;
+
+    #[Override]
+    public function getSQLDeclaration(array $column, AbstractPlatform $platform): string
+    {
+        return $platform->getDateTimeTypeDeclarationSQL($column);
+    }
 
     /**
      * {@inheritDoc}
      *
-     * @throws ConversionException
+     * @throws InvalidType
      */
     #[Override]
-    public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): string
+    public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): ?string
     {
-        if ($value instanceof DateTime) {
-            $value->setTimezone($this->getUtcDateTimeZone());
+        if ($value === null) {
+            return null;
         }
 
-        return (string)parent::convertToDatabaseValue($value, $platform);
+        if ($value instanceof DateTime) {
+            return $value->setTimezone($this->getUtcDateTimeZone())
+                ->format($platform->getDateTimeFormatString());
+        }
+
+        throw InvalidType::new($value, static::class, ['null', DateTime::class]);
     }
 
     /**
-     * @throws ConversionException
-     * @throws Exception
+     * {@inheritDoc}
+     *
+     * @throws InvalidFormat
      */
     #[Override]
     public function convertToPHPValue(mixed $value, AbstractPlatform $platform): ?DateTime
@@ -50,13 +61,13 @@ class UTCDateTimeType extends DateTimeType
             $converted = DateTime::createFromFormat(
                 $platform->getDateTimeFormatString(),
                 (string)$value,
-                $this->getUtcDateTimeZone()
+                $this->getUtcDateTimeZone(),
             );
 
             $value = $this->checkConvertedValue((string)$value, $platform, $converted !== false ? $converted : null);
         }
 
-        return parent::convertToPHPValue($value, $platform);
+        return $value;
     }
 
     /**
@@ -70,19 +81,18 @@ class UTCDateTimeType extends DateTimeType
     /**
      * Method to check if conversion was successfully or not.
      *
-     * @throws ConversionException
-     * @throws Exception
+     * @throws InvalidFormat
      */
     private function checkConvertedValue(string $value, AbstractPlatform $platform, ?DateTime $converted): DateTime
     {
-        if ($converted instanceof DateTime) {
+        if ($converted !== null) {
             return $converted;
         }
 
-        throw ValueNotConvertible::new(
+        throw InvalidFormat::new(
             $value,
-            self::lookupName($this),
-            $platform->getDateTimeFormatString()
+            'datetime',
+            $platform->getDateTimeFormatString(),
         );
     }
 }

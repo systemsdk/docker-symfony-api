@@ -116,8 +116,12 @@ class EntityReferenceExistsValidatorTest extends TestCase
         $contextMock = $this->getMockBuilder(ExecutionContextInterface::class)->getMock();
         $violation = $this->getMockBuilder(ConstraintViolationBuilderInterface::class)->getMock();
         $violation
-            ->expects($this->exactly(2))
-            ->method('setParameter')
+            ->expects($this->once())
+            ->method('setParameters')
+            ->with([
+                '{{ entity }}' => TestEntityReference::class,
+                '{{ id }}' => 'xxx',
+            ])
             ->willReturn($violation);
         $violation
             ->expects($this->once())

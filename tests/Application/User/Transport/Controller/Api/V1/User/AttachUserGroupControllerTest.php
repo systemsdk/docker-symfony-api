@@ -33,7 +33,11 @@ class AttachUserGroupControllerTest extends WebTestCase
         parent::setUp();
 
         $this->userResource = static::getContainer()->get(UserResource::class);
-        $userGroupResource = static::getContainer()->get(UserGroupResource::class);
+        $userGroupForAttach = static::getContainer()->get(UserGroupResource::class)->findOneBy([
+            'role' => Role::LOGGED->value,
+        ]);
+        self::assertInstanceOf(UserGroup::class, $userGroupForAttach);
+        $this->userGroupForAttach = $userGroupForAttach;
         $user = $this->userResource->findOneBy([
             'username' => 'john-user',
         ]);
@@ -44,11 +48,6 @@ class AttachUserGroupControllerTest extends WebTestCase
         $userGroup = $this->user->getUserGroups()->first();
         self::assertInstanceOf(UserGroup::class, $userGroup);
         self::assertEquals(Role::USER->value, $userGroup->getRole()->getId());
-        $userGroupForAttach = $userGroupResource->findOneBy([
-            'role' => Role::LOGGED->value,
-        ]);
-        self::assertInstanceOf(UserGroup::class, $userGroupForAttach);
-        $this->userGroupForAttach = $userGroupForAttach;
     }
 
     /**

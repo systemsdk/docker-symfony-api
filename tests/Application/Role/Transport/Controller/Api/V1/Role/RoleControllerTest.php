@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Application\Role\Transport\Controller\Api\V1\Role;
 
 use App\General\Domain\Utils\JSON;
+use App\Tests\Application\Role\Transport\Controller\Api\V1\Traits\UserListDataProvider;
 use App\Tests\TestCase\WebTestCase;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -17,6 +18,8 @@ use Throwable;
  */
 class RoleControllerTest extends WebTestCase
 {
+    use UserListDataProvider;
+
     protected static string $baseUrl = self::API_URL_PREFIX . '/v1/role';
 
     /**
@@ -61,7 +64,7 @@ class RoleControllerTest extends WebTestCase
         $client->request(method: 'GET', uri: static::$baseUrl . '/count');
         $response = $client->getResponse();
         $content = $response->getContent();
-        self::assertNotFalse($content);
+        self::assertNotEmpty($content);
         self::assertSame(Response::HTTP_OK, $response->getStatusCode(), "Response:\n" . $response);
         $responseData = JSON::decode($content, true);
         self::assertIsArray($responseData);
@@ -72,7 +75,7 @@ class RoleControllerTest extends WebTestCase
     /**
      * @throws Throwable
      */
-    #[DataProvider('dataProviderTestThatFindActionWorksAsExpected')]
+    #[DataProvider('dataProviderTestThatActionWorksAsExpected')]
     #[TestDox('Test that `GET /api/v1/role` returns `$responseCode` with login: `$login`, password: `$password`.')]
     public function testThatFindActionWorksAsExpected(string $login, string $password, int $responseCode): void
     {
@@ -81,7 +84,7 @@ class RoleControllerTest extends WebTestCase
         $client->request('GET', static::$baseUrl);
         $response = $client->getResponse();
         $content = $response->getContent();
-        self::assertNotFalse($content);
+        self::assertNotEmpty($content);
         self::assertSame($responseCode, $response->getStatusCode(), "Response:\n" . $response);
 
         if ($responseCode === Response::HTTP_OK) {
@@ -120,20 +123,6 @@ class RoleControllerTest extends WebTestCase
         yield ['GET', static::$baseUrl . '/count'];
         yield ['GET', static::$baseUrl];
         yield ['GET', static::$baseUrl . '/ids'];
-    }
-
-    /**
-     * @return Generator<array{0: string, 1: string, 2: int}>
-     */
-    public static function dataProviderTestThatFindActionWorksAsExpected(): Generator
-    {
-        // username === login
-        yield ['john', 'password', Response::HTTP_FORBIDDEN];
-        yield ['john-logged', 'password-logged', Response::HTTP_FORBIDDEN];
-        yield ['john-api', 'password-api', Response::HTTP_FORBIDDEN];
-        yield ['john-user', 'password-user', Response::HTTP_FORBIDDEN];
-        yield ['john-admin', 'password-admin', Response::HTTP_OK];
-        yield ['john-root', 'password-root', Response::HTTP_OK];
     }
 
     /**

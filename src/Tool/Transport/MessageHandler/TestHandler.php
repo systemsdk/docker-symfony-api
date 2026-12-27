@@ -9,6 +9,8 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Throwable;
 
+use function sprintf;
+
 /**
  * If you need handling multiple - follow https://symfony.com/doc/current/messenger.html#handling-multiple-messages
  * TODO: This is handler example, you can delete it.
@@ -37,6 +39,6 @@ class TestHandler
     private function handleMessage(TestMessage $message): void
     {
         // some actions here
-        $this->logger->info('Test message processed');
+        $this->logger->info(sprintf('Test message processed with id: %s', $message->getSomeId()));
     }
 }
